@@ -4,6 +4,16 @@ from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 from flask_cors import CORS
 import json
+import os
+
+try:
+    from dotenv import load_dotenv  # pip install python-dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
+if not os.environ.get("DATABASE_URL"):
+    raise SystemExit("DATABASE_URL is not set. Copy .env.example to .env and fill it in.")
 
 app = Flask(__name__)
 CORS(app, supports_credentials=True)
@@ -13,8 +23,8 @@ import pymysql
 pymysql.install_as_MySQLdb()
 
 
-# Use your MySQL credentials (username, password, database name, etc.)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql://admin:i~?eZT?.RxrV4oAgYS9>Gm4l]jtQ@database-1.cz2i42m6u7g1.us-east-1.rds.amazonaws.com:3306/dataformanagement'
+# The database URL (with its password) comes from the DATABASE_URL environment variable or a local .env file, never from the code.
+app.config['SQLALCHEMY_DATABASE_URI'] = os.environ['DATABASE_URL']
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
